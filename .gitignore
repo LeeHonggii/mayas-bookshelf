@@ -58,6 +58,9 @@ image/*.jpg
 *.bak
 *.cache
 
+# 캐시 및 전처리된 데이터
+cached_lm_*.txt
+
 # OS
 Thumbs.db
 .DS_Store
