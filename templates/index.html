@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>AI Novel Generator</title>
+    <link rel="stylesheet" type="text/css" href="/static/styles.css" />
+    <script type="text/javascript">
+        async function generateNovel() {
+            var userInput = document.getElementById('userInput').value;
+            var outputDiv = document.getElementById('novelOutput');
+            var loadingImage = document.getElementById('loadingImage');
+            var saveButton = document.getElementById('saveButton');
+            var summarizeButton = document.getElementById('summarizeButton');
+
+            loadingImage.style.display = 'block';
+
+            try {
+                const response = await fetch('/create-novel', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `story_input=${encodeURIComponent(userInput)}`
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    outputDiv.innerHTML = data.story;
+                    saveButton.style.display = 'block';
+                    summarizeButton.style.display = 'block';
+                } else {
+                    outputDiv.innerHTML = 'Error: Could not process the story.';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                outputDiv.innerHTML = 'Error: Could not communicate with the server.';
+            } finally {
+                loadingImage.style.display = 'none';
+            }
+        };
+    </script>
+    <style>
+        .navbar-nav .nav-link {
+            font-size: 1.7em; /* 글자 크기 조정 */
+        }
+    </style>
+</head>
+<body>
+<div id="mainLayout">
+    <div id="container">
+    <div id="header">
+        <h1>마야의 책장</h1>
+    </div>
+
+    <div id="left_column">
+        <img src="/static/images/left_column.jpg" style="width: 100%; height: auto;">
+        <div class="container px-5">
+            <div id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" aria-current="page" href="/">메인</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/create-novel">후기작성</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/summarize-novel">소설 요약</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/create-illustration">삽화 생성</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/save-novel-page">저장하기</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+        <div id="content">
+            <h3>AI 소설 생성기</h3>
+            <textarea id="userInput" placeholder="여기에 소설의 시작 부분을 입력하세요..."></textarea><br />
+            <div class="button-container">
+                <button onclick="generateNovel();" class="button-style">소설 생성하기</button>
+            </div>
+            <div id="novelOutput" class="text-center"></div>
+            <!-- 로딩 이미지 위치 -->
+            <div id="loadingImage" style="display: none;">
+                <img src="/static/loading.gif" alt="Loading..." />
+            </div>
+            <div class="button-group">
+                <button id="resetButton" class="button-style" style="display:none;">다시하기</button>
+                <button id="saveButton" class="button-style" style="display:none;">저장하기</button>
+                <button id="summarizeButton" class="button-style" style="display:none;">요약하기</button>
+            </div>
+        </div>
+        <div id="footer">
+            <!-- 푸터 내용 -->
+        </div>
+    </div>
+</div>
+</body>
+</html>

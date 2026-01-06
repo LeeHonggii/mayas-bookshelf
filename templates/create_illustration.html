@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>AI Illustration Generator</title>
+    <link rel="stylesheet" type="text/css" href="/static/styles.css" />
+    <script type="text/javascript">
+    var lastMethodUsed = 'standard'; // 마지막에 사용된 생성 방식을 추적하는 변수
+
+    async function generateIllustration(method) {
+        var promptInput = document.getElementById('promptInput').value;
+        var outputDiv = document.getElementById('illustrationOutput');
+        var resetButton = document.getElementById('resetButton');
+        var saveButton = document.getElementById('saveButton');
+
+        lastMethodUsed = method; // 사용된 방식 업데이트
+
+        const url = method === 'dalle' ? '/create-illustration-dalle' : '/create-illustration';
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `prompt=${encodeURIComponent(promptInput)}`,
+        });
+        const data = await response.json();
+
+        if (data.image_url && data.image_url !== "No image generated") {
+            outputDiv.innerHTML = `<img src="${data.image_url}" alt="Generated Illustration" class="img-fluid" />`;
+            resetButton.style.display = 'block';
+            saveButton.style.display = 'block';
+
+            // 다시하기 버튼 이벤트 리스너 설정
+            resetButton.onclick = function() {
+                generateIllustration(lastMethodUsed);
+            };
+
+        } else {
+            outputDiv.innerHTML = '유효한 삽화가 생성되지 않았습니다. 다시 시도해주세요.';
+            resetButton.style.display = 'none';
+            saveButton.style.display = 'none';
+        }
+    }
+    </script>
+    <style>
+        .navbar-nav .nav-link {
+            font-size: 1.7em; /* 글자 크기 조정 */
+        }
+        .button-style {
+            /* 버튼 스타일 */
+        }
+        /* 추가 스타일 */
+        #illustrationOutput img {
+            max-width: 100%;
+            max-height: 500px;
+            height: auto;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div id="mainLayout">
+    <div id="container">
+        <div id="header">
+            <h1>마야의 책장</h1>
+        </div>
+
+        <div id="left_column">
+            <img src="/static/images/left_column.jpg" style="width: 100%; height: auto;">
+            <div class="container px-5">
+                <div id="navbarSupportedContent">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" aria-current="page" href="/">메인</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/create-novel">후기작성</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/summarize-novel">소설 요약</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/create-illustration">삽화 생성</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/save-novel-page">저장하기</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="content">
+            <h3>AI 삽화 생성기</h3>
+            <textarea id="promptInput" placeholder="여기에 삽화의 설명을 입력하세요..."></textarea><br />
+            <div class="button-container">
+                <button onclick="generateIllustration('standard');" class="button-style">삽화 생성</button>
+                <button onclick="generateIllustration('dalle');" class="button-style">삽화 생성 버튼2</button>
+            </div>
+            <div id="illustrationOutput" class="text-center"></div>
+            <button id="resetButton" class="button-style hidden">다시하기</button>
+            <button id="saveButton" class="button-style hidden">저장하기</button>
+        </div>
+
+        <div id="footer">
+            <!-- 푸터 내용 -->
+        </div>
+    </div>
+</div>
+</body>
+</html>

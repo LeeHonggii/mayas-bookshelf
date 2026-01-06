@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>AI Novel and Illustration Saver</title>
+    <link rel="stylesheet" type="text/css" href="/static/styles.css" />
+    <style>
+        .navbar-nav .nav-link {
+            font-size: 1.7em; /* 글자 크기 조정 */
+        }
+        .button-style {
+            /* 버튼 스타일 */
+        }
+        /* 추가 스타일 */
+        #imagePreview img {
+            max-width: 100%;
+            max-height: 300px;
+            height: auto;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div id="mainLayout">
+    <div id="container">
+        <div id="header">
+            <h1>마야의 책장</h1>
+        </div>
+
+        <div id="left_column">
+            <img src="/static/images/left_column.jpg" style="width: 100%; height: auto;">
+            <div class="container px-5">
+                <div id="navbarSupportedContent">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" aria-current="page" href="/">메인</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/create-novel">후기작성</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/summarize-novel">소설 요약</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/create-illustration">삽화 생성</a></li>
+                        <li class="nav-item"><a class="nav-link" href="/save-novel-page">저장하기</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div id="content">
+            <h3>소설 및 삽화 저장</h3>
+            <form id="saveForm" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="titleInput">소설 제목</label>
+                    <input type="text" class="form-control" id="titleInput" name="title" placeholder="소설 제목을 입력하세요" required>
+                </div>
+                <div class="form-group">
+                    <label for="contentInput">소설 내용</label>
+                    <textarea class="form-control" id="contentInput" name="content" rows="5" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="imageSelect">이미지 선택</label>
+                    <select class="form-control" id="imageSelect">
+                        <option value="generated">생성된 삽화</option>
+                        <option value="upload">직접 선택</option>
+                        <option value="none">이미지 없음</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <div id="imagePreview"></div>
+                    <input type="hidden" id="imageUrl" name="imageUrl">
+                    <input type="file" class="form-control-file" id="imageInput" name="image" style="display: none;">
+                </div>
+                <button type="submit" class="button-style">저장하기</button>
+            </form>
+        </div>
+
+        <div id="footer">
+            <!-- 푸터 내용 -->
+        </div>
+    </div>
+</div>
+
+<script>
+    window.onload = function() {
+        const params = new URLSearchParams(window.location.search);
+        const imageUrl = params.get('image');
+        const originalContent = params.get('content');
+
+        // 이미지 미리보기 로직
+        updateImagePreview(imageUrl);
+
+        if (originalContent) {
+            document.getElementById('contentInput').value = decodeURIComponent(originalContent);
+        }
+    };
+
+    document.getElementById('imageSelect').addEventListener('change', function() {
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const imageUrlInput = document.getElementById('imageUrl');
+
+        switch (this.value) {
+            case 'upload':
+                imageInput.style.display = 'block';
+                imagePreview.innerHTML = '';
+                imageUrlInput.value = '';
+                break;
+            case 'none':
+                imageInput.style.display = 'none';
+                imagePreview.innerHTML = '';
+                imageUrlInput.value = 'none';
+                break;
+            case 'generated':
+                imageInput.style.display = 'none';
+                const storedImageUrl = new URLSearchParams(window.location.search).get('image');
+                if (storedImageUrl && storedImageUrl !== 'none') {
+                    updateImagePreview(decodeURIComponent(storedImageUrl));
+                } else {
+                    imagePreview.innerHTML = '';
+                }
+                break;
+        }
+    });
+
+    function updateImagePreview(imageUrl) {
+        const imagePreview = document.getElementById('imagePreview');
+        const imageUrlInput = document.getElementById('imageUrl');
+
+        if (imageUrl && imageUrl !== 'none') {
+            const img = new Image();
+            img.src = decodeURIComponent(imageUrl);
+            img.onload = () => {
+                imagePreview.innerHTML = '';
+                imagePreview.appendChild(img);
+            };
+            img.onerror = () => {
+                imagePreview.innerHTML = '<p>이미지를 불러올 수 없습니다.</p>';
+            };
+            imageUrlInput.value = imageUrl;
+        } else {
+            imagePreview.innerHTML = '';
+            imageUrlInput.value = imageUrl || '';
+        }
+    }
+
+    document.getElementById('saveForm').addEventListener('submit', async function(event) {
+        event.preventDefault();
+        const formData = new FormData(this);
+
+        try {
+            const response = await fetch('/save-novel', {
+                method: 'POST',
+                body: formData,
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                alert(data.message);
+                window.location.href = '/'; // 메인 페이지로 리디렉션
+            } else {
+                throw new Error('Server responded with an error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error saving the novel');
+        }
+    });
+
+
+
+</script>
+</body>
+</html>

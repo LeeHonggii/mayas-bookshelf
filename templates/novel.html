@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .novel-container {
+            background-color: #000;
+            color: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            max-height: 100%;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+        .novel-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .novel-content {
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="novel-container">
+        <div class="novel-title">{{ title }}</div>
+        <div class="novel-content">{{ content | safe }}</div>
+    </div>
+</body>
+</html>
